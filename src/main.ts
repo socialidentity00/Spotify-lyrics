@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 
 interface Media { title: string; artist: string; position_ms: number; duration_ms: number; playing: boolean; has_art: boolean }
 interface Line { t: number; text: string }
@@ -117,17 +116,7 @@ const closeMenu = () => {
 notch.addEventListener("pointerenter", () => setExpanded(true));
 notch.addEventListener("pointerleave", () => setExpanded(false));
 
-// Drag from the capsule/preview. Playback buttons remain normal click targets.
-const appWindow = getCurrentWindow();
-notch.addEventListener("mousedown", (event: MouseEvent) => {
-  // Tauri's native drag must start from the primary mouse button.
-  // Leave playback controls as normal clickable buttons.
-  if (event.buttons !== 1 || menuOpen) return;
-  if ((event.target as HTMLElement).closest("button")) return;
-  appWindow.startDragging().catch((error) => {
-    console.error("Unable to start dragging Lyric Notch:", error);
-  });
-});
+// Window movement is handled by Tauri native drag-region attributes on #notch.
 
 window.addEventListener("contextmenu", (e) => { e.preventDefault(); menuOpen ? closeMenu() : openMenu(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
