@@ -119,10 +119,14 @@ notch.addEventListener("pointerleave", () => setExpanded(false));
 
 // Drag from the capsule/preview. Playback buttons remain normal click targets.
 const appWindow = getCurrentWindow();
-notch.addEventListener("pointerdown", (event: PointerEvent) => {
-  if (event.button !== 0 || menuOpen) return;
+notch.addEventListener("mousedown", (event: MouseEvent) => {
+  // Tauri's native drag must start from the primary mouse button.
+  // Leave playback controls as normal clickable buttons.
+  if (event.buttons !== 1 || menuOpen) return;
   if ((event.target as HTMLElement).closest("button")) return;
-  appWindow.startDragging().catch(() => {});
+  appWindow.startDragging().catch((error) => {
+    console.error("Unable to start dragging Lyric Notch:", error);
+  });
 });
 
 window.addEventListener("contextmenu", (e) => { e.preventDefault(); menuOpen ? closeMenu() : openMenu(); });
